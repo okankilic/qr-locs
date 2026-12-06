@@ -127,7 +127,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setLinkError(error.name === 'AuthPKCECodeVerifierMissingError' ? OTHER_DEVICE_MESSAGE : error.message);
       return;
     }
-    setLinkNotice(before.session ? 'Email address updated' : 'Email confirmed. Welcome to PalatePass!');
+    setLinkNotice(before.session ? 'Email address updated' : 'Email confirmed. Welcome to QRLocs!');
   }, []);
 
   useEffect(() => {

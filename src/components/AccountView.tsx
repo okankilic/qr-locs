@@ -219,7 +219,7 @@ export const AccountView: React.FC<AccountViewProps> = ({ userProfile, onUpdateP
             >
               <h3 className="text-lg font-bold font-display text-slate-100">Delete your account?</h3>
               <p className="text-xs text-slate-400">
-                Type <span className="font-mono text-rose-300">DELETE</span> to confirm. All your PalatePass data will be erased.
+                Type <span className="font-mono text-rose-300">DELETE</span> to confirm. All your QRLocs data will be erased.
               </p>
               <input
                 className={inputClass}

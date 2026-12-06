@@ -57,8 +57,8 @@ export const INITIAL_VENUES: VenueQRCode[] = [
     name: 'Bar Botanica & Vinyl Room',
     type: 'bar',
     cuisine: 'Bespoke Amaro & Cocktails',
-    qrPayload: 'https://palatepass.menu/nyc/bar-botanica?table=04',
-    menuUrl: 'https://palatepass.menu/nyc/bar-botanica',
+    qrPayload: 'https://qrlocs.menu/nyc/bar-botanica?table=04',
+    menuUrl: 'https://qrlocs.menu/nyc/bar-botanica',
     scannedAt: '2026-10-24T21:40:00Z',
     tableNumber: 'Table 04',
     location: {
@@ -86,8 +86,8 @@ export const INITIAL_VENUES: VenueQRCode[] = [
     name: 'Kurobuta Tonkotsu & Raw Bar',
     type: 'restaurant',
     cuisine: 'Japanese Izakaya & Ramen',
-    qrPayload: 'https://palatepass.menu/nyc/kurobuta?seat=counter-8',
-    menuUrl: 'https://palatepass.menu/nyc/kurobuta',
+    qrPayload: 'https://qrlocs.menu/nyc/kurobuta?seat=counter-8',
+    menuUrl: 'https://qrlocs.menu/nyc/kurobuta',
     scannedAt: '2026-10-18T19:15:00Z',
     tableNumber: 'Counter 8',
     location: {
@@ -115,8 +115,8 @@ export const INITIAL_VENUES: VenueQRCode[] = [
     name: 'Oaxaca Nocturna Mezcaleria',
     type: 'bar',
     cuisine: 'Artisanal Mezcal & Small Bites',
-    qrPayload: 'https://palatepass.menu/nyc/oaxaca-nocturna?table=patio-2',
-    menuUrl: 'https://palatepass.menu/nyc/oaxaca-nocturna',
+    qrPayload: 'https://qrlocs.menu/nyc/oaxaca-nocturna?table=patio-2',
+    menuUrl: 'https://qrlocs.menu/nyc/oaxaca-nocturna',
     scannedAt: '2026-10-29T22:30:00Z',
     tableNumber: 'Patio 2',
     location: {
@@ -143,8 +143,8 @@ export const INITIAL_VENUES: VenueQRCode[] = [
     name: 'Cave Pétillant Wine Bar',
     type: 'bistro',
     cuisine: 'Natural Wine & Basque Tapas',
-    qrPayload: 'https://palatepass.menu/nyc/cave-petillant?table=14',
-    menuUrl: 'https://palatepass.menu/nyc/cave-petillant',
+    qrPayload: 'https://qrlocs.menu/nyc/cave-petillant?table=14',
+    menuUrl: 'https://qrlocs.menu/nyc/cave-petillant',
     scannedAt: '2026-11-01T18:20:00Z',
     tableNumber: 'Table 14',
     location: {
@@ -172,8 +172,8 @@ export const INITIAL_VENUES: VenueQRCode[] = [
     name: 'Fuego & Masa Taqueria',
     type: 'restaurant',
     cuisine: 'Contemporary Mexican Cantina',
-    qrPayload: 'https://palatepass.menu/nyc/fuego-masa?table=07',
-    menuUrl: 'https://palatepass.menu/nyc/fuego-masa',
+    qrPayload: 'https://qrlocs.menu/nyc/fuego-masa?table=07',
+    menuUrl: 'https://qrlocs.menu/nyc/fuego-masa',
     scannedAt: '2026-10-12T13:00:00Z',
     tableNumber: 'Table 07',
     location: {
@@ -200,8 +200,8 @@ export const INITIAL_VENUES: VenueQRCode[] = [
     name: 'Trattoria del Molo',
     type: 'restaurant',
     cuisine: 'Coastal Italian & Handmade Pasta',
-    qrPayload: 'https://palatepass.menu/nyc/trattoria-molo?table=corner-1',
-    menuUrl: 'https://palatepass.menu/nyc/trattoria-molo',
+    qrPayload: 'https://qrlocs.menu/nyc/trattoria-molo?table=corner-1',
+    menuUrl: 'https://qrlocs.menu/nyc/trattoria-molo',
     scannedAt: '2026-10-05T20:00:00Z',
     tableNumber: 'Corner 1',
     location: {
@@ -228,8 +228,8 @@ export const INITIAL_VENUES: VenueQRCode[] = [
     name: 'Subterranean Aperitivo Cellar',
     type: 'bar',
     cuisine: 'Italian Amari & Bitter Aperitifs',
-    qrPayload: 'https://palatepass.menu/nyc/subterranean-cellar?bar=seat-3',
-    menuUrl: 'https://palatepass.menu/nyc/subterranean-cellar',
+    qrPayload: 'https://qrlocs.menu/nyc/subterranean-cellar?bar=seat-3',
+    menuUrl: 'https://qrlocs.menu/nyc/subterranean-cellar',
     scannedAt: '2026-10-27T23:10:00Z',
     tableNumber: 'Seat 3',
     location: {
@@ -256,8 +256,8 @@ export const INITIAL_VENUES: VenueQRCode[] = [
     name: 'Szechuan Spice Pavilion',
     type: 'restaurant',
     cuisine: 'Chengdu Regional Specialties',
-    qrPayload: 'https://palatepass.menu/nyc/szechuan-pavilion?table=19',
-    menuUrl: 'https://palatepass.menu/nyc/szechuan-pavilion',
+    qrPayload: 'https://qrlocs.menu/nyc/szechuan-pavilion?table=19',
+    menuUrl: 'https://qrlocs.menu/nyc/szechuan-pavilion',
     scannedAt: '2026-09-30T19:30:00Z',
     tableNumber: 'Table 19',
     location: {
@@ -328,7 +328,7 @@ export const PRESET_SAMPLE_QRS = [
     type: 'bar',
     table: 'Table 04',
     cuisine: 'Amaro & Craft Cocktails',
-    payload: 'https://palatepass.menu/nyc/bar-botanica?table=04',
+    payload: 'https://qrlocs.menu/nyc/bar-botanica?table=04',
     preview: 'Botanical Cocktails · Vintage Amari · Hi-Fi Jazz',
   },
   {
@@ -337,7 +337,7 @@ export const PRESET_SAMPLE_QRS = [
     type: 'restaurant',
     table: 'Counter 8',
     cuisine: 'Japanese Izakaya',
-    payload: 'https://palatepass.menu/nyc/kurobuta?seat=counter-8',
+    payload: 'https://qrlocs.menu/nyc/kurobuta?seat=counter-8',
     preview: '24h Tonkotsu · Wagyu Gyoza · Yuzu Crudo',
   },
   {
@@ -346,7 +346,7 @@ export const PRESET_SAMPLE_QRS = [
     type: 'bar',
     table: 'Patio 2',
     cuisine: 'Oaxacan Mezcal & Tlayudas',
-    payload: 'https://palatepass.menu/nyc/oaxaca-nocturna?table=patio-2',
+    payload: 'https://qrlocs.menu/nyc/oaxaca-nocturna?table=patio-2',
     preview: 'Smoky Mezcal Flights · Sal de Gusano · Black Mole',
   },
   {
@@ -355,7 +355,7 @@ export const PRESET_SAMPLE_QRS = [
     type: 'restaurant',
     table: 'Table 19',
     cuisine: 'Mala Szechuan',
-    payload: 'https://palatepass.menu/nyc/szechuan-pavilion?table=19',
+    payload: 'https://qrlocs.menu/nyc/szechuan-pavilion?table=19',
     preview: 'Chongqing Chili Chicken · Hand-Pulled Dan Dan',
   },
   {
@@ -364,7 +364,7 @@ export const PRESET_SAMPLE_QRS = [
     type: 'bistro',
     table: 'Table 14',
     cuisine: 'Natural Wines & Pintxos',
-    payload: 'https://palatepass.menu/nyc/cave-petillant?table=14',
+    payload: 'https://qrlocs.menu/nyc/cave-petillant?table=14',
     preview: 'Skin-Contact Pét-Nat · Cantabrian Anchovies',
   },
 ];

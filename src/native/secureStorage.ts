@@ -12,7 +12,7 @@ import type { SupportedStorage } from '@supabase/supabase-js';
 let ready: Promise<void> | null = null;
 function init(): Promise<void> {
   ready ??= (async () => {
-    await SecureStorage.setKeyPrefix('palatepass_');
+    await SecureStorage.setKeyPrefix('qrlocs_');
     await SecureStorage.setSynchronize(false);
     await SecureStorage.setDefaultKeychainAccess(KeychainAccess.afterFirstUnlockThisDeviceOnly);
   })();

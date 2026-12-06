@@ -8,7 +8,7 @@ export type ShareOutcome = 'shared' | 'copied' | 'cancelled' | 'unavailable';
 /** Opens the native share sheet for a venue's menu; falls back to Web Share, then clipboard. */
 export async function shareVenue(venue: Pick<VenueQRCode, 'name' | 'cuisine' | 'menuUrl'>): Promise<ShareOutcome> {
   const title = venue.name;
-  const text = `${venue.name} · ${venue.cuisine} — menu via PalatePass`;
+  const text = `${venue.name} · ${venue.cuisine} — menu via QRLocs`;
   const url = safeHttpUrl(venue.menuUrl);
   if (!url) return 'unavailable';
 

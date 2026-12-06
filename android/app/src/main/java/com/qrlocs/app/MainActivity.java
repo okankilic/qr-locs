@@ -1,4 +1,4 @@
-package com.palatepass.app;
+package com.qrlocs.app;
 
 import com.getcapacitor.BridgeActivity;
 

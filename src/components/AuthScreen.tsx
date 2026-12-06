@@ -23,7 +23,7 @@ export const AuthFrame: React.FC<{ children: React.ReactNode }> = ({ children })
         <span className="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-sm shadow-[0_0_12px_rgba(245,158,11,0.5)]">
           P
         </span>
-        PalatePass
+        QRLocs
       </div>
       {children}
     </div>

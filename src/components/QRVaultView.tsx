@@ -309,7 +309,7 @@ export const QRVaultView: React.FC<QRVaultViewProps> = ({
                   </div>
                 </div>
                 <div className="text-center font-mono text-[9px] text-amber-400 font-bold uppercase tracking-wider">
-                  PALATEPASS
+                  QRLOCS
                 </div>
                 <div className="flex justify-between">
                   <div className="w-10 h-10 border-4 border-white bg-slate-900 p-1 flex items-center justify-center">

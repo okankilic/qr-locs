@@ -169,7 +169,7 @@ export const QRScannerView: React.FC<QRScannerViewProps> = ({
         type: (data.type as any) || 'restaurant',
         cuisine: data.cuisine || 'Modern Contemporary',
         qrPayload: payload,
-        menuUrl: safeHttpUrl(payload) ?? 'https://palatepass.menu/venues/' + encodeURIComponent(data.name || 'menu'),
+        menuUrl: safeHttpUrl(payload) ?? 'https://qrlocs.menu/venues/' + encodeURIComponent(data.name || 'menu'),
         scannedAt: new Date().toISOString(),
         tableNumber: payload.includes('table=') ? `Table ${payload.split('table=')[1].split('&')[0]}` : undefined,
         location: {
@@ -202,7 +202,7 @@ export const QRScannerView: React.FC<QRScannerViewProps> = ({
         type: 'restaurant',
         cuisine: 'Seasonal Craft Dining',
         qrPayload: payload,
-        menuUrl: safeHttpUrl(payload) ?? 'https://palatepass.menu/scanned',
+        menuUrl: safeHttpUrl(payload) ?? 'https://qrlocs.menu/scanned',
         scannedAt: new Date().toISOString(),
         location: {
           lat: 40.7195,

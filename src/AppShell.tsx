@@ -137,7 +137,7 @@ export function AppShell({ userId, displayName }: AppShellProps) {
             <span className="w-7 h-7 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-extrabold text-sm shadow-[0_0_12px_rgba(245,158,11,0.5)]">
               P
             </span>
-            <span>PalatePass</span>
+            <span>QRLocs</span>
           </button>
 
           {/* Zone 2: 4-5 concise single-line nav links */}

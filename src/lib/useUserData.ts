@@ -20,7 +20,8 @@ export interface UserData {
 
 export type SyncStatus = 'loading' | 'synced' | 'saving' | 'offline';
 
-/** Pre-account localStorage keys (shared by everyone on the device). Imported once, then removed. */
+/** Pre-account localStorage keys (shared by everyone on the device). Imported once, then removed.
+ *  They keep the app's former name (PalatePass) on purpose: renaming them would orphan that data. */
 const LEGACY_KEYS = {
   venues: 'palatepass_venues',
   profile: 'palatepass_profile',
@@ -28,7 +29,7 @@ const LEGACY_KEYS = {
   currentHood: 'palatepass_current_hood',
 } as const;
 
-const cacheKey = (userId: string) => `palatepass_${userId}_data`;
+const cacheKey = (userId: string) => `qrlocs_${userId}_data`;
 const SAVE_DEBOUNCE_MS = 800;
 
 function readJson<T>(key: string): T | null {

@@ -1,4 +1,4 @@
--- PalatePass accounts: one row of synced app state per user.
+-- QRLocs accounts: one row of synced app state per user.
 -- Run in the Supabase SQL editor (or `supabase db push`).
 
 create table if not exists public.user_data (

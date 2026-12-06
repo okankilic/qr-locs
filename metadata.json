@@ -1,5 +1,5 @@
 {
-  "name": "PalatePass - QR Dining Vault & Taste Radar",
+  "name": "QRLocs - QR Dining Vault & Taste Radar",
   "description": "Collect restaurant and bar QR codes, calibrate your unique flavor profile, and discover personalized dining recommendations with location-aware taste matching.",
   "requestFramePermissions": ["camera", "geolocation"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
