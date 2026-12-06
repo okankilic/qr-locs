@@ -32,6 +32,22 @@ const LEGACY_KEYS = {
 const cacheKey = (userId: string) => `qrlocs_${userId}_data`;
 const SAVE_DEBOUNCE_MS = 800;
 
+/** Per-user caches written before the QRLocs rename (`palatepass_<userId>_data`). Nothing
+ *  reads them any more and sign-out no longer clears them, so drop them all on startup.
+ *  The pattern doesn't match LEGACY_KEYS, which are still needed for the pre-account import. */
+const OLD_CACHE_KEY = /^palatepass_.+_data$/;
+function removeOldCaches() {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key && OLD_CACHE_KEY.test(key)) localStorage.removeItem(key);
+    }
+  } catch {
+    // Storage unavailable: nothing to clean up.
+  }
+}
+removeOldCaches();
+
 function readJson<T>(key: string): T | null {
   try {
     const raw = localStorage.getItem(key);
