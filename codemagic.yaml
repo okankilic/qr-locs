@@ -1,0 +1,71 @@
+# Codemagic: builds the native iOS app and uploads it to TestFlight.
+# Alternative to .github/workflows/ios-testflight.yml. Builds start manually only
+# (no `triggering` section): Codemagic → this app → Start new build → "iOS TestFlight".
+#
+# Signing is Codemagic-managed through an App Store Connect API key integration:
+# the distribution certificate and App Store profile are fetched (or created) at build time,
+# so nothing signing-related is stored in the repo.
+#
+# One-time setup in Codemagic:
+#   1. Team settings → Integrations → Developer Portal: add an App Store Connect API key
+#      (Admin or App Manager role) and name it as in `integrations.app_store_connect` below.
+#   2. App settings → Environment variables: create the group `qrlocs` with
+#        VITE_SUPABASE_URL       public Supabase URL (baked into the client)       required
+#        VITE_SUPABASE_ANON_KEY  public Supabase anon key (baked into the client)  required
+#        VITE_API_BASE_URL       hosted server.ts origin                           optional
+#      Without VITE_API_BASE_URL, Gemini features use local fallbacks and account deletion
+#      is unavailable.
+#   3. Make sure the app record for com.okankilic.qrlocs exists in App Store Connect.
+#
+# TestFlight rejects duplicate build numbers: the version hook bumps CURRENT_PROJECT_VERSION
+# on every commit, so each upload needs a new commit. This workflow does not change it.
+
+workflows:
+  ios-testflight:
+    name: iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: QRLocs ASC # name of the API key integration from step 1
+    environment:
+      groups:
+        - qrlocs
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.okankilic.qrlocs
+      vars:
+        XCODE_WORKSPACE: ios/App/App.xcworkspace
+        XCODE_SCHEME: App
+      node: 22
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Check environment
+        script: |
+          missing=0
+          for name in VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY; do
+            if [ -z "${!name}" ]; then echo "error: missing environment variable $name (group qrlocs)"; missing=1; fi
+          done
+          [ -z "$VITE_API_BASE_URL" ] && echo "warning: VITE_API_BASE_URL is not set: server features will use fallbacks"
+          exit $missing
+      - name: Install dependencies
+        script: npm ci
+      - name: Build web bundle
+        script: npm run build
+      - name: Sync Capacitor (pod install)
+        script: npx cap sync ios
+      - name: Apply signing profiles
+        script: xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa \
+            --workspace "$XCODE_WORKSPACE" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
