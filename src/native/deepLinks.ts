@@ -2,7 +2,7 @@ import { App } from '@capacitor/app';
 import { isNative } from './platform';
 
 /** Custom URL scheme registered in AndroidManifest.xml and ios/App/App/Info.plist. */
-export const NATIVE_AUTH_CALLBACK = 'com.qrlocs.app://auth-callback';
+export const NATIVE_AUTH_CALLBACK = 'com.okankilic.qrlocs://auth-callback';
 
 /**
  * Where Supabase should send the user after they click an email link.

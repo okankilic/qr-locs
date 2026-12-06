@@ -1,4 +1,4 @@
-package com.qrlocs.app;
+package com.okankilic.qrlocs;
 
 import com.getcapacitor.BridgeActivity;
 
