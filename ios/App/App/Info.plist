@@ -47,6 +47,8 @@
 	<string>QRLocs uses the camera to scan restaurant and bar QR codes into your vault.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>QRLocs uses your location to show nearby venues and walking distances on the taste radar.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>QRLocs uses your location to show nearby venues and walking distances on the taste radar. It does not track you in the background.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
