@@ -10,6 +10,8 @@ import {
 } from '../utils/flavorMath';
 import { Compass, MapPin, Navigation, Crosshair, ExternalLink, Sparkles, SlidersHorizontal, Layers, ChevronRight, X } from 'lucide-react';
 import { TasteRadar } from './TasteRadar';
+import { getCurrentPosition } from '../native/location';
+import { openMenu } from '../native/openUrl';
 
 interface LocationRadarMapViewProps {
   venues: VenueQRCode[];
@@ -41,22 +43,15 @@ export const LocationRadarMapView: React.FC<LocationRadarMapViewProps> = ({
     setUserCoords({ lat: currentNeighborhood.lat, lng: currentNeighborhood.lng });
   }, [currentNeighborhood]);
 
-  const requestDeviceGps = () => {
-    if (!navigator.geolocation) {
-      alert('Geolocation is not supported by your browser.');
-      return;
+  const requestDeviceGps = async () => {
+    try {
+      const coords = await getCurrentPosition();
+      setUserCoords(coords);
+      setIsGpsActive(true);
+    } catch (err) {
+      console.warn('GPS error:', err);
+      alert('Could not acquire GPS position. Using default neighborhood coordinates.');
     }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setUserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setIsGpsActive(true);
-      },
-      (err) => {
-        console.warn('GPS error:', err);
-        alert('Could not acquire GPS position. Using default neighborhood coordinates.');
-      },
-      { timeout: 10000, enableHighAccuracy: true }
-    );
   };
 
   // Calculate distance, bearing, and taste match for all venues relative to user
@@ -412,15 +407,13 @@ export const LocationRadarMapView: React.FC<LocationRadarMapViewProps> = ({
               Compare Taste Radar
             </button>
 
-            <a
-              href={selectedBlipVenue.menuUrl}
-              target="_blank"
-              rel="noreferrer"
+            <button
+              onClick={() => void openMenu(selectedBlipVenue.menuUrl)}
               className="min-h-[40px] px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1.5 shadow-md active:scale-[0.98] transition-all"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               Launch Menu
-            </a>
+            </button>
           </div>
         </div>
       )}

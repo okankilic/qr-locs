@@ -3,8 +3,11 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type } from '@google/genai';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-dotenv.config();
+// .env.local (personal, git-ignored) wins over .env; dotenv never overrides already-set vars,
+// so real environment variables (e.g. on the host) still take precedence over both.
+dotenv.config({ path: ['.env.local', '.env'], quiet: true });
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,6 +16,32 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
 app.use(express.json({ limit: '10mb' }));
+
+// CORS for the native apps: Capacitor serves the bundled UI from these origins
+// (iOS: capacitor://localhost, Android: https://localhost). Extra origins via CORS_ORIGINS (comma-separated).
+const allowedOrigins = new Set([
+  'capacitor://localhost',
+  'https://localhost',
+  'http://localhost',
+  ...(process.env.CORS_ORIGINS || '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean),
+]);
+
+app.use('/api', (req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && allowedOrigins.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  }
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+  next();
+});
 
 // Server-side Google GenAI initialization
 const ai = new GoogleGenAI({
@@ -26,8 +55,9 @@ const ai = new GoogleGenAI({
 
 // Personalized AI Dining Sommelier recommendations endpoint
 app.post('/api/recommendations', async (req, res) => {
+  // Declared outside the try so the fallback in the catch block can use them.
+  const { flavorProfile, ambiancePreferences, visitHistory, userLocation, candidateVenues } = req.body ?? {};
   try {
-    const { flavorProfile, ambiancePreferences, visitHistory, userLocation, candidateVenues } = req.body;
 
     if (!candidateVenues || !Array.isArray(candidateVenues)) {
       return res.status(400).json({ error: 'candidateVenues array is required' });
@@ -223,6 +253,46 @@ Infer or extrapolate:
     console.error('Error parsing QR payload:', error);
     return res.status(500).json({ error: 'Failed to analyze QR code payload' });
   }
+});
+
+// Supabase admin client (service role) — only needed for account deletion.
+// Created lazily so the Gemini endpoints keep working without Supabase config.
+let supabaseAdmin: SupabaseClient | null = null;
+function getSupabaseAdmin(): SupabaseClient | null {
+  if (supabaseAdmin) return supabaseAdmin;
+  const url = process.env.SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceKey) return null;
+  supabaseAdmin = createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return supabaseAdmin;
+}
+
+// Delete the caller's account. Their user_data row is removed by ON DELETE CASCADE.
+app.delete('/api/account', async (req, res) => {
+  const admin = getSupabaseAdmin();
+  if (!admin) {
+    return res.status(503).json({ error: 'Account deletion is not configured on the server' });
+  }
+
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  if (!token) {
+    return res.status(401).json({ error: 'Missing bearer token' });
+  }
+
+  const { data, error } = await admin.auth.getUser(token);
+  if (error || !data.user) {
+    return res.status(401).json({ error: 'Invalid or expired session' });
+  }
+
+  const { error: deleteError } = await admin.auth.admin.deleteUser(data.user.id);
+  if (deleteError) {
+    console.error('Error deleting account:', deleteError);
+    return res.status(500).json({ error: 'Failed to delete account' });
+  }
+  return res.sendStatus(204);
 });
 
 // Setup Vite development server or production static serving

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { VenueQRCode, DinerProfile } from '../types/dining';
-import { Search, ExternalLink, QrCode, Plus, Utensils, Wine, Star, Check, Sparkles, X } from 'lucide-react';
+import { Search, ExternalLink, QrCode, Plus, Utensils, Wine, Star, Check, Sparkles, X, Share2 } from 'lucide-react';
+import { openMenu } from '../native/openUrl';
+import { shareVenue } from '../native/share';
 import { calculateTasteMatch, formatDistance } from '../utils/flavorMath';
 
 interface QRVaultViewProps {
@@ -22,6 +24,19 @@ export const QRVaultView: React.FC<QRVaultViewProps> = ({
   const [filterType, setFilterType] = useState<'all' | 'restaurant' | 'bar' | 'visited'>('all');
   const [selectedQRToShare, setSelectedQRToShare] = useState<VenueQRCode | null>(null);
   const [activeMenuModal, setActiveMenuModal] = useState<VenueQRCode | null>(null);
+  const [shareNotice, setShareNotice] = useState<string | null>(null);
+
+  const handleShare = async (venue: VenueQRCode) => {
+    try {
+      const outcome = await shareVenue(venue);
+      if (outcome === 'copied') setShareNotice('Menu link copied to clipboard');
+      else if (outcome === 'unavailable') setShareNotice('Sharing is not available on this device');
+      else setShareNotice(null);
+    } catch (err) {
+      console.warn('Share failed:', err);
+      setShareNotice('Could not open the share sheet');
+    }
+  };
 
   const filteredVenues = venues.filter((v) => {
     const matchesSearch =
@@ -265,7 +280,10 @@ export const QRVaultView: React.FC<QRVaultViewProps> = ({
                 Table QR Code
               </h3>
               <button
-                onClick={() => setSelectedQRToShare(null)}
+                onClick={() => {
+                  setSelectedQRToShare(null);
+                  setShareNotice(null);
+                }}
                 className="text-slate-400 hover:text-slate-100 min-h-[40px] min-w-[40px] flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
@@ -310,6 +328,15 @@ export const QRVaultView: React.FC<QRVaultViewProps> = ({
             <p className="text-xs text-slate-400">
               Show this code to anyone at your table to share the direct digital menu.
             </p>
+
+            <button
+              onClick={() => void handleShare(selectedQRToShare)}
+              className="w-full min-h-[46px] rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-all"
+            >
+              <Share2 className="w-4 h-4" />
+              Share Menu Link
+            </button>
+            {shareNotice && <div className="text-xs text-amber-300">{shareNotice}</div>}
           </div>
         </div>
       )}
@@ -361,15 +388,13 @@ export const QRVaultView: React.FC<QRVaultViewProps> = ({
 
             {/* Direct URL launcher */}
             <div className="pt-3">
-              <a
-                href={activeMenuModal.menuUrl}
-                target="_blank"
-                rel="noreferrer"
+              <button
+                onClick={() => void openMenu(activeMenuModal.menuUrl)}
                 className="w-full min-h-[46px] rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-all"
               >
                 <ExternalLink className="w-4 h-4" />
                 Open Live Web Menu ({activeMenuModal.menuUrl.replace('https://', '')})
-              </a>
+              </button>
             </div>
           </div>
         </div>

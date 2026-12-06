@@ -4,7 +4,7 @@ import { Crosshair, QrCode, Camera, Sparkles, SlidersHorizontal, BookOpen } from
 export type TabDestination = 'radar' | 'vault' | 'scan' | 'sommelier' | 'palate' | 'logbook';
 
 interface BottomNavBarProps {
-  activeTab: TabDestination;
+  activeTab: TabDestination | null; // null when a screen outside the bar (e.g. account) is open
   onSelectTab: (tab: TabDestination) => void;
   vaultCount: number;
 }
@@ -15,7 +15,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   vaultCount,
 }) => {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#0d121c]/95 backdrop-blur-md border-t border-[#1e283b] pb-safe max-h-[76px]">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#0d121c]/95 backdrop-blur-md border-t border-[#1e283b] pb-safe">
       <div className="max-w-md mx-auto grid grid-cols-5 items-center h-16 px-2">
         {/* Radar Map */}
         <button

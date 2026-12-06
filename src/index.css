@@ -37,6 +37,19 @@ body {
   padding-top: env(safe-area-inset-top, 16px);
 }
 
+/* Native ML Kit scanning: the camera renders behind the WebView, so hide every element
+   and clear backgrounds except the scan overlay (see src/native/scanner.ts). */
+html.native-scanning,
+body.native-scanning {
+  background: transparent !important;
+}
+body.native-scanning {
+  visibility: hidden;
+}
+body.native-scanning .native-scan-overlay {
+  visibility: visible;
+}
+
 /* Hide scrollbar for clean horizontal carousel */
 .no-scrollbar::-webkit-scrollbar {
   display: none;

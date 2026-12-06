@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { DinerProfile, NeighborhoodOption, RecommendationResponse, VenueQRCode, VisitLog } from '../types/dining';
 import { Sparkles, Compass, Utensils, Wine, Clock, RefreshCw, Dice5, ExternalLink, ChevronRight, Check } from 'lucide-react';
 import { calculateDistanceKm, formatDistance, estimateWalkMinutes, calculateTasteMatch } from '../utils/flavorMath';
+import { apiUrl } from '../lib/api';
+import { openMenu } from '../native/openUrl';
 
 interface RecommendationsViewProps {
   userProfile: DinerProfile;
@@ -48,7 +50,7 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
     }));
 
     try {
-      const response = await fetch('/api/recommendations', {
+      const response = await fetch(apiUrl('/api/recommendations'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -305,15 +307,13 @@ export const RecommendationsView: React.FC<RecommendationsViewProps> = ({
 
                   {/* Action row */}
                   <div className="pt-2 border-t border-[#1f293d] flex items-center justify-between">
-                    <a
-                      href={venue.menuUrl}
-                      target="_blank"
-                      rel="noreferrer"
+                    <button
+                      onClick={() => void openMenu(venue.menuUrl)}
                       className="min-h-[38px] px-3 rounded-lg bg-[#1a2333] hover:bg-[#222e44] text-xs font-medium text-slate-200 flex items-center gap-1.5 transition-colors"
                     >
                       <ExternalLink className="w-3 h-3 text-amber-400" />
                       View Menu
-                    </a>
+                    </button>
 
                     <button
                       onClick={() => onLogVisitForVenue(venue)}

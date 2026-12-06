@@ -1,0 +1,4 @@
+#!/bin/sh
+# Bumps the app version from the conventional-commit prefix and amends it into this commit.
+# Skip once with SKIP_VERSION_BUMP=1. See scripts/bump-version.mjs.
+exec node "$(git rev-parse --show-toplevel)/scripts/bump-version.mjs"

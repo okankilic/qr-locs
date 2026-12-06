@@ -3,6 +3,11 @@ import jsQR from 'jsqr';
 import { Camera, RefreshCw, Upload, CheckCircle2, Sparkles, AlertCircle, ExternalLink, QrCode } from 'lucide-react';
 import { PRESET_SAMPLE_QRS } from '../data/initialData';
 import { VenueQRCode } from '../types/dining';
+import { isNative } from '../native/platform';
+import { startNativeScan, stopNativeScan } from '../native/scanner';
+import { tapSuccess } from '../native/haptics';
+import { apiUrl } from '../lib/api';
+import { safeHttpUrl } from '../native/openUrl';
 
 interface QRScannerViewProps {
   onCollectVenue: (newVenue: VenueQRCode) => void;
@@ -22,6 +27,8 @@ export const QRScannerView: React.FC<QRScannerViewProps> = ({
   const [manualInput, setManualInput] = useState('');
   const [scannedResult, setScannedResult] = useState<VenueQRCode | null>(null);
   const [lastScannedPayload, setLastScannedPayload] = useState<string | null>(null);
+  // Native ML Kit scanner is running (camera rendered behind the WebView, full-screen overlay shown)
+  const [nativeScanning, setNativeScanning] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -31,6 +38,17 @@ export const QRScannerView: React.FC<QRScannerViewProps> = ({
   const startCamera = async () => {
     setCameraError(null);
     try {
+      if (isNative()) {
+        setNativeScanning(true);
+        await startNativeScan((payload) => {
+          setNativeScanning(false);
+          tapSuccess();
+          setLastScannedPayload(payload);
+          processScannedPayload(payload);
+        });
+        setCameraActive(true);
+        return;
+      }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error('Camera access is not supported by your browser environment.');
       }
@@ -46,16 +64,23 @@ export const QRScannerView: React.FC<QRScannerViewProps> = ({
       }
     } catch (err: any) {
       console.warn('Camera failed to start:', err);
+      setNativeScanning(false);
       setCameraError(
         err.name === 'NotAllowedError'
           ? 'Camera permission was denied. You can still scan using preset table samples below or paste a menu URL.'
-          : 'Camera stream unavailable in this browser sandbox. Switch to "Preset Samples" below to test instantaneous scanning!'
+          : isNative()
+            ? 'The camera scanner could not start on this device. Try again, or use a preset sample or paste a menu URL.'
+            : 'Camera stream unavailable in this browser sandbox. Switch to "Preset Samples" below to test instantaneous scanning!'
       );
       setCameraActive(false);
     }
   };
 
   const stopCamera = () => {
+    if (isNative()) {
+      void stopNativeScan();
+      setNativeScanning(false);
+    }
     if (videoRef.current && videoRef.current.srcObject) {
       const stream = videoRef.current.srcObject as MediaStream;
       stream.getTracks().forEach((track) => track.stop());
@@ -98,6 +123,7 @@ export const QRScannerView: React.FC<QRScannerViewProps> = ({
         });
 
         if (code && code.data && code.data !== lastScannedPayload) {
+          tapSuccess();
           setLastScannedPayload(code.data);
           processScannedPayload(code.data);
           return;
@@ -129,7 +155,7 @@ export const QRScannerView: React.FC<QRScannerViewProps> = ({
 
     // Otherwise invoke server-side Gemini QR intelligence extractor
     try {
-      const res = await fetch('/api/analyze-qr', {
+      const res = await fetch(apiUrl('/api/analyze-qr'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ qrPayload: payload, rawText: payload }),
@@ -143,7 +169,7 @@ export const QRScannerView: React.FC<QRScannerViewProps> = ({
         type: (data.type as any) || 'restaurant',
         cuisine: data.cuisine || 'Modern Contemporary',
         qrPayload: payload,
-        menuUrl: payload.startsWith('http') ? payload : 'https://palatepass.menu/venues/' + encodeURIComponent(data.name || 'menu'),
+        menuUrl: safeHttpUrl(payload) ?? 'https://palatepass.menu/venues/' + encodeURIComponent(data.name || 'menu'),
         scannedAt: new Date().toISOString(),
         tableNumber: payload.includes('table=') ? `Table ${payload.split('table=')[1].split('&')[0]}` : undefined,
         location: {
@@ -176,7 +202,7 @@ export const QRScannerView: React.FC<QRScannerViewProps> = ({
         type: 'restaurant',
         cuisine: 'Seasonal Craft Dining',
         qrPayload: payload,
-        menuUrl: payload.startsWith('http') ? payload : 'https://palatepass.menu/scanned',
+        menuUrl: safeHttpUrl(payload) ?? 'https://palatepass.menu/scanned',
         scannedAt: new Date().toISOString(),
         location: {
           lat: 40.7195,
@@ -300,6 +326,17 @@ export const QRScannerView: React.FC<QRScannerViewProps> = ({
                 </div>
               </div>
 
+              {/* Native: scanner idle (e.g. after cancel) — offer to reopen */}
+              {isNative() && !nativeScanning && !cameraError && !isAnalyzing && !scannedResult && (
+                <button
+                  onClick={startCamera}
+                  className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-slate-950/70 text-slate-100"
+                >
+                  <Camera className="w-8 h-8 text-amber-400" />
+                  <span className="text-sm font-semibold">Tap to scan</span>
+                </button>
+              )}
+
               {/* Fallback Camera message if permission denied or error */}
               {cameraError && (
                 <div className="absolute inset-0 z-20 bg-slate-950/90 p-6 flex flex-col items-center justify-center text-center">
@@ -395,6 +432,23 @@ export const QRScannerView: React.FC<QRScannerViewProps> = ({
           </div>
         )}
       </div>
+
+      {/* NATIVE FULL-SCREEN SCAN OVERLAY — the only visible DOM while body.native-scanning is set */}
+      {nativeScanning && (
+        <div className="native-scan-overlay fixed inset-0 z-[60] flex flex-col items-center justify-between pt-[calc(env(safe-area-inset-top,0px)+2rem)] pb-[calc(env(safe-area-inset-bottom,0px)+2rem)] px-6">
+          <div className="text-center">
+            <div className="text-base font-bold text-white font-display drop-shadow">Scan a menu or table QR</div>
+            <div className="text-xs text-slate-200 mt-1 drop-shadow">Hold steady — it captures automatically</div>
+          </div>
+          <div className="w-64 h-64 border-2 border-amber-400 rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]" />
+          <button
+            onClick={stopCamera}
+            className="min-h-[48px] px-8 rounded-2xl bg-slate-950/80 border border-slate-600 text-sm font-semibold text-slate-100 active:scale-[0.98]"
+          >
+            Cancel
+          </button>
+        </div>
+      )}
 
       {/* ANALYSIS LOADING OVERLAY */}
       {isAnalyzing && (

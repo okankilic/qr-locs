@@ -1,8 +1,41 @@
+# Dependencies
 node_modules/
+
+# Build output
 build/
 dist/
 coverage/
-.DS_Store
-*.log
+*.tsbuildinfo
+.vite/
+
+# Env (secrets: GEMINI_API_KEY, SUPABASE_SERVICE_ROLE_KEY)
 .env*
 !.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors / IDEs
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Claude Code (personal settings only; .claude/settings.json stays shareable)
+.claude/settings.local.json
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
+
+# Mobile signing material, never commit
+*.keystore
+*.jks
+*.p12
+*.mobileprovision

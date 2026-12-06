@@ -1,0 +1,2 @@
+# Hooks run under /bin/sh: must keep LF even on Windows checkouts.
+.githooks/* text eol=lf
