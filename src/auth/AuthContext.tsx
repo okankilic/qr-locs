@@ -64,6 +64,25 @@ function parseCallbackParams(url: string): URLSearchParams {
 const OTHER_DEVICE_MESSAGE =
   "This link was opened on a different device or browser than the one that requested it. If you were confirming your email, it's confirmed: sign in with your password. Password-reset links must be opened on the device where you asked for them.";
 
+const EMAIL_CHANGE_HALFWAY_MESSAGE =
+  'First confirmation accepted. Open the link sent to your other email address to finish the change.';
+
+/** Fixed wording for Supabase callback error codes; never echo text from the URL. */
+function linkErrorMessage(code: string | null): string {
+  switch (code) {
+    case 'otp_expired':
+    case 'flow_state_expired':
+      return 'This link has expired or was already used. Request a new one.';
+    case 'flow_state_not_found':
+    case 'bad_code_verifier':
+      return OTHER_DEVICE_MESSAGE;
+    case 'access_denied':
+      return 'This link is no longer valid. Request a new one.';
+    default:
+      return 'This link could not be used. Request a new one and try again.';
+  }
+}
+
 /** Remove the one-time code from the address bar and history (web only; a no-op for deep links). */
 function scrubBrowserUrl(url: string) {
   if (url === window.location.href && (window.location.hash || window.location.search)) {
@@ -81,17 +100,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const handleAuthCallback = useCallback(async (url: string) => {
     const params = parseCallbackParams(url);
     const code = params.get('code');
-    const errorText = params.get('error_description') || params.get('error');
-    const message = params.get('message'); // e.g. first of the two email-change links accepted
-    if (!code && !errorText && !message) return;
+    const hasError = params.has('error') || params.has('error_code');
+    // Supabase's first email-change confirmation sends a `message`; only its presence is used.
+    const hasMessage = params.has('message');
+    if (!code && !hasError && !hasMessage) return;
     scrubBrowserUrl(url);
 
-    if (errorText) {
-      setLinkError(errorText.replace(/\+/g, ' '));
+    // Callback URLs can be crafted by anyone, so never display their text: map known codes
+    // to the app's own wording and fall back to a generic message.
+    if (hasError) {
+      setLinkError(linkErrorMessage(params.get('error_code') || params.get('error')));
       return;
     }
-    if (message && !code) {
-      setLinkNotice(message.replace(/\+/g, ' '));
+    if (hasMessage && !code) {
+      setLinkNotice(EMAIL_CHANGE_HALFWAY_MESSAGE);
       return;
     }
 
