@@ -41,6 +41,8 @@
       </array>
     </dict>
 	</dict>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>QRLocs uses the camera to scan restaurant and bar QR codes into your vault.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
