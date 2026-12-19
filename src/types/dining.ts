@@ -87,3 +87,33 @@ export interface NeighborhoodOption {
   lng: number;
   description: string;
 }
+
+/** Staff role; users without a `user_roles` row are plain `user`s. */
+export type AppRole = 'admin' | 'moderator' | 'user';
+
+export type VenueStatus = 'approved' | 'pending' | 'rejected';
+
+/** A row of the shared `venues` catalog (supabase/migrations/0002_admin.sql). */
+export interface CatalogVenueRow {
+  id: string;
+  match_key: string;
+  qr_payload: string;
+  name: string;
+  type: VenueType;
+  cuisine: string;
+  menu_url: string;
+  location: Partial<VenueLocation>;
+  price_tier: VenueQRCode['priceTier'];
+  flavor_profile: FlavorVector;
+  vibe: string;
+  signature_items: string[];
+  hero_image: string | null;
+  featured: boolean;
+  status: VenueStatus;
+  submitted_by: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  submission_count: number;
+  created_at: string;
+  updated_at: string;
+}

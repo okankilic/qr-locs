@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Cloud, CloudOff, KeyRound, Loader2, LogOut, Mail, Trash2, UserRound } from 'lucide-react';
+import { Cloud, CloudOff, KeyRound, Loader2, LogOut, Mail, ShieldCheck, Trash2, UserRound } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import type { DinerProfile } from '../types/dining';
 import type { SyncStatus } from '../lib/useUserData';
 import { tapLight, tapSuccess } from '../native/haptics';
 import { inputClass, primaryButtonClass } from './AuthScreen';
+import { isNative } from '../native/platform';
+import { useMyRole } from '../lib/useMyRole';
 
 interface AccountViewProps {
   userProfile: DinerProfile;
@@ -44,6 +46,7 @@ function useAction(onError: (msg: string) => void) {
 
 export const AccountView: React.FC<AccountViewProps> = ({ userProfile, onUpdateProfile, syncStatus, onToast }) => {
   const auth = useAuth();
+  const role = useMyRole(auth.user?.id);
   const [error, setError] = useState<string | null>(null);
   const { busy, run } = useAction(setError);
 
@@ -170,6 +173,14 @@ export const AccountView: React.FC<AccountViewProps> = ({ userProfile, onUpdateP
           </button>
         </div>
       </section>
+
+      {/* Staff only, web only: the admin panel is a separate page (/admin) */}
+      {!isNative() && (role === 'admin' || role === 'moderator') && (
+        <a href="/admin" className={secondaryButtonClass}>
+          <ShieldCheck className="w-4 h-4 text-amber-400" />
+          Admin panel · {role}
+        </a>
+      )}
 
       {/* Sign out */}
       <button

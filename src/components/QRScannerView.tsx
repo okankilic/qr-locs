@@ -8,6 +8,19 @@ import { startNativeScan, stopNativeScan } from '../native/scanner';
 import { tapSuccess } from '../native/haptics';
 import { apiUrl } from '../lib/api';
 import { safeHttpUrl } from '../native/openUrl';
+import { fetchFeaturedVenues, findCatalogVenue, submitPendingVenue } from '../lib/catalog';
+import { tableFromPayload } from '../lib/qrMatch';
+
+interface ScanPreset {
+  id: string;
+  name: string;
+  table: string;
+  cuisine: string;
+  payload: string;
+  preview: string;
+}
+
+const FALLBACK_PRESETS: ScanPreset[] = PRESET_SAMPLE_QRS;
 
 interface QRScannerViewProps {
   onCollectVenue: (newVenue: VenueQRCode) => void;
@@ -29,6 +42,28 @@ export const QRScannerView: React.FC<QRScannerViewProps> = ({
   const [lastScannedPayload, setLastScannedPayload] = useState<string | null>(null);
   // Native ML Kit scanner is running (camera rendered behind the WebView, full-screen overlay shown)
   const [nativeScanning, setNativeScanning] = useState(false);
+  // Scan presets: featured catalog venues, or the bundled samples when the catalog is empty/unreachable
+  const [presets, setPresets] = useState<ScanPreset[]>(FALLBACK_PRESETS);
+
+  useEffect(() => {
+    let active = true;
+    fetchFeaturedVenues().then((rows) => {
+      if (!active || rows.length === 0) return;
+      setPresets(
+        rows.map((r) => ({
+          id: r.id,
+          name: r.name,
+          table: tableFromPayload(r.qr_payload) ?? r.type,
+          cuisine: r.cuisine,
+          payload: r.qr_payload,
+          preview: r.signature_items.slice(0, 3).join(' · '),
+        }))
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -153,6 +188,14 @@ export const QRScannerView: React.FC<QRScannerViewProps> = ({
       return;
     }
 
+    // Then the shared catalog curated in the admin panel
+    const catalogVenue = await findCatalogVenue(payload);
+    if (catalogVenue) {
+      setScannedResult(catalogVenue);
+      setIsAnalyzing(false);
+      return;
+    }
+
     // Otherwise invoke server-side Gemini QR intelligence extractor
     try {
       const res = await fetch(apiUrl('/api/analyze-qr'), {
@@ -193,6 +236,8 @@ export const QRScannerView: React.FC<QRScannerViewProps> = ({
       };
 
       setScannedResult(newVenue);
+      // Unknown venue: queue it for staff review so it can join the catalog
+      submitPendingVenue(newVenue);
     } catch (err) {
       console.error(err);
       // Fallback venue
@@ -375,7 +420,7 @@ export const QRScannerView: React.FC<QRScannerViewProps> = ({
             </div>
 
             <div className="space-y-2.5">
-              {PRESET_SAMPLE_QRS.map((preset) => (
+              {presets.map((preset) => (
                 <button
                   key={preset.id}
                   onClick={() => processScannedPayload(preset.payload, preset.name)}

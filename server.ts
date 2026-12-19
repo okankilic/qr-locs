@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, Type } from '@google/genai';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { registerAdminRoutes } from './server/admin';
 
 // .env.local (personal, git-ignored) wins over .env; dotenv never overrides already-set vars,
 // so real environment variables (e.g. on the host) still take precedence over both.
@@ -34,7 +35,7 @@ app.use('/api', (req, res, next) => {
   if (origin && allowedOrigins.has(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   }
   if (req.method === 'OPTIONS') {
@@ -255,7 +256,7 @@ Infer or extrapolate:
   }
 });
 
-// Supabase admin client (service role) — only needed for account deletion.
+// Supabase admin client (service role) — used for account deletion and the admin API.
 // Created lazily so the Gemini endpoints keep working without Supabase config.
 let supabaseAdmin: SupabaseClient | null = null;
 function getSupabaseAdmin(): SupabaseClient | null {
@@ -293,6 +294,15 @@ app.delete('/api/account', async (req, res) => {
     return res.status(500).json({ error: 'Failed to delete account' });
   }
   return res.sendStatus(204);
+});
+
+// Staff-only admin API (/api/admin/*): roles, venue catalog, review queue, users, audit log.
+registerAdminRoutes(app, getSupabaseAdmin);
+
+// The admin panel is a second Vite entry (admin.html); serve it for /admin and /admin/*.
+app.use((req, _res, next) => {
+  if (req.path === '/admin' || req.path.startsWith('/admin/')) req.url = '/admin.html';
+  next();
 });
 
 // Setup Vite development server or production static serving
